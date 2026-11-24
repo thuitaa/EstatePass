@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/entryFeedFragment">
+
+    <fragment
+        android:id="@+id/entryFeedFragment"
+        android:name="com.example.estatepass.ui.EntryFeedFragment"
+        android:label="Gate Visitor Feed">
+        <action
+            android:id="@+id/action_feed_to_checkIn"
+            app:destination="@id/checkInFormFragment" />
+        <action
+            android:id="@+id/action_feed_to_details"
+            app:destination="@id/logDetailsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/checkInFormFragment"
+        android:name="com.example.estatepass.ui.CheckInFormFragment"
+        android:label="New Check-In" />
+
+    <fragment
+        android:id="@+id/logDetailsFragment"
+        android:name="com.example.estatepass.ui.LogDetailsFragment"
+        android:label="Visitor Details" />
+</navigation>
