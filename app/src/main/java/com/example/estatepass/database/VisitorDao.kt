@@ -10,7 +10,7 @@ import androidx.room.Update
 
 @Dao
 interface VisitorDao {
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertResident(resident: Resident)
 
     @Query("SELECT * FROM residents WHERE houseNumber = :houseNo LIMIT 1")
