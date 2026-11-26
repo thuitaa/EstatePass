@@ -7,8 +7,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.navigation.fragment.findNavController
 import com.example.estatepass.databinding.FragmentLogDetailsBinding
 import com.example.estatepass.viewmodel.VisitorViewModel
 
@@ -58,6 +60,18 @@ class LogDetailsFragment : Fragment() {
 
         binding.btnCheckOut.setOnClickListener {
             viewModel.markVisitorCheckedOut()
+        }
+
+        binding.btnDeleteLog.setOnClickListener {
+            AlertDialog.Builder(requireContext())
+                .setTitle("Delete log entry")
+                .setMessage("This will permanently remove this visitor record. Continue?")
+                .setPositiveButton("Delete") { _, _ ->
+                    viewModel.deleteSelectedVisitor()
+                    findNavController().popBackStack()
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
         }
     }
 }

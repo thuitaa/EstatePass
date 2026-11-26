@@ -16,6 +16,13 @@ interface VisitorDao {
     @Query("SELECT * FROM residents WHERE houseNumber = :houseNo LIMIT 1")
     suspend fun getResidentByHouse(houseNo: String): Resident?
 
+    // Guard (login) operations
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertGuard(guard: Guard)
+
+    @Query("SELECT * FROM guards WHERE username = :username LIMIT 1")
+    suspend fun getGuardByUsername(username: String): Guard?
+
     // These are the visitor log operations
     @Insert
     suspend fun insertVisitor(visitor: VisitorLog)

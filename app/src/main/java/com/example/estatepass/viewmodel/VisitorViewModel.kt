@@ -6,9 +6,8 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.estatepass.database.EstatePassDatabase
-import com.example.estatepass.database.Resident
-import com.example.estatepass.database.VisitorDao
 import com.example.estatepass.database.VisitorLog
+import com.example.estatepass.repository.VisitorRepository
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -16,9 +15,11 @@ import java.util.Locale
 
 class VisitorViewModel(application: Application) : AndroidViewModel(application) {
 
-    // Connect directly to VisitorDao (no Repository needed)
-    private val visitorDao: VisitorDao = EstatePassDatabase.getDatabase(application).visitorDao()
-    val allVisitors: LiveData<List<VisitorLog>> = visitorDao.getAllVisitorsLive()
+    // The ViewModel talks only to the Repository, never directly to the DAO or Room
+    private val repository: VisitorRepository =
+        VisitorRepository(EstatePassDatabase.getDatabase(application).visitorDao())
+
+    val allVisitors: LiveData<List<VisitorLog>> = repository.allVisitors
 
     private val _statusMessage = MutableLiveData<String>()
     val statusMessage: LiveData<String> get() = _statusMessage
@@ -29,12 +30,42 @@ class VisitorViewModel(application: Application) : AndroidViewModel(application)
     private val _hostPhone = MutableLiveData<String>()
     val hostPhone: LiveData<String> get() = _hostPhone
 
+    // Login state (kept separate from statusMessage so other screens are not affected)
+    private val _loginSuccess = MutableLiveData<Boolean>(false)
+    val loginSuccess: LiveData<Boolean> get() = _loginSuccess
+
+    private val _loginError = MutableLiveData<String?>()
+    val loginError: LiveData<String?> get() = _loginError
+
     init {
         viewModelScope.launch {
-            visitorDao.insertResident(Resident("A1", "Wanjiku Njoroge", "0711223344"))
-            visitorDao.insertResident(Resident("B12", "Brian Otieno", "0722334455"))
-            visitorDao.insertResident(Resident("C4", "Amina Hassan", "0733445566"))
+            repository.seedResidents()
+            repository.seedGuards()
         }
+    }
+
+    fun login(usernameInput: String?, passwordInput: String?) {
+        val username = usernameInput?.trim() ?: ""
+        val password = passwordInput ?: ""
+
+        if (username.isEmpty() || password.isEmpty()) {
+            _loginError.value = "Enter username and password"
+            return
+        }
+
+        viewModelScope.launch {
+            if (repository.login(username, password)) {
+                _loginSuccess.value = true
+            } else {
+                _loginError.value = "Invalid username or password"
+            }
+        }
+    }
+
+    // Called after the login screen has reacted, so the result is not replayed later
+    fun clearLoginState() {
+        _loginSuccess.value = false
+        _loginError.value = null
     }
 
     fun checkInVisitor(nameInput: String?, plateInput: String?, houseInput: String?, typeInput: String) {
@@ -56,7 +87,7 @@ class VisitorViewModel(application: Application) : AndroidViewModel(application)
         val currentTime = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date())
 
         viewModelScope.launch {
-            val resident = visitorDao.getResidentByHouse(cleanHouse)
+            val resident = repository.getResidentByHouse(cleanHouse)
             if (resident == null) {
                 _statusMessage.value = "House $cleanHouse not registered! Try A1, B12, or C4"
             } else {
@@ -67,7 +98,7 @@ class VisitorViewModel(application: Application) : AndroidViewModel(application)
                     visitorType = typeInput,
                     timeIn = currentTime
                 )
-                visitorDao.insertVisitor(newLog)
+                repository.checkInVisitor(newLog)
                 _statusMessage.value = "Checked in $cleanName to House $cleanHouse"
             }
         }
@@ -76,7 +107,7 @@ class VisitorViewModel(application: Application) : AndroidViewModel(application)
     fun selectVisitor(visitor: VisitorLog) {
         _selectedVisitor.value = visitor
         viewModelScope.launch {
-            val resident = visitorDao.getResidentByHouse(visitor.hostHouseNumber)
+            val resident = repository.getResidentByHouse(visitor.hostHouseNumber)
             _hostPhone.value = resident?.phoneNumber ?: ""
         }
     }
@@ -87,9 +118,19 @@ class VisitorViewModel(application: Application) : AndroidViewModel(application)
         val updated = current.copy(timeOut = currentTime)
 
         viewModelScope.launch {
-            visitorDao.updateVisitor(updated)
+            repository.updateVisitor(updated)
             _selectedVisitor.value = updated
             _statusMessage.value = "${current.visitorName} checked out at $currentTime"
+        }
+    }
+
+    fun deleteSelectedVisitor() {
+        val current = _selectedVisitor.value ?: return
+
+        viewModelScope.launch {
+            repository.deleteVisitor(current)
+            _selectedVisitor.value = null
+            _statusMessage.value = "${current.visitorName} removed from the log"
         }
     }
 

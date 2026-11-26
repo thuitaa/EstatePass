@@ -28,7 +28,6 @@ class CheckInFormFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.btnSaveVisitor.setOnClickListener {
-            // Lecture 1: when expression to map selected RadioButton
             val visitorType = when (binding.rgVisitorType.checkedRadioButtonId) {
                 R.id.rbDelivery -> "Delivery"
                 R.id.rbTaxi -> "Taxi"

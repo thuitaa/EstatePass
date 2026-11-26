@@ -26,7 +26,6 @@ class VisitorAdapter(
         holder.binding.tvVisitorName.text = current.visitorName
         holder.binding.tvHouseBadge.text = "House ${current.hostHouseNumber}"
 
-        // Lecture 1: String interpolation ($) and Elvis operator (?:)
         val statusText = current.timeOut ?: "Still Inside"
         holder.binding.tvDetails.text = "${current.visitorType} • ${current.idOrPlate} • In: ${current.timeIn} ($statusText)"
 
