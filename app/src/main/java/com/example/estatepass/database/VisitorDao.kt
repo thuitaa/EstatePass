@@ -37,7 +37,7 @@ interface VisitorDao {
     @Query("SELECT * FROM visitor_logs WHERE logId = :id LIMIT 1")
     suspend fun getVisitorById(id: Int): VisitorLog?
 
-    // Selecting all records (Direct list for JUnit test)
+    // Selecting all records (Direct list for the JUnit test)
     @Query("SELECT * FROM visitor_logs ORDER BY logId DESC")
     suspend fun getAllVisitorsList(): List<VisitorLog>
 

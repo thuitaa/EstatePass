@@ -21,8 +21,6 @@ abstract class EstatePassDatabase: RoomDatabase() {
                     EstatePassDatabase::class.java,
                     "estate_pass_database"
                 )
-                    // Version changed (1 -> 2) because the guards table was added.
-                    // For this coursework app, rebuilding the database is acceptable.
                     .fallbackToDestructiveMigration(true)
                     .build()
                 INSTANCE = instance

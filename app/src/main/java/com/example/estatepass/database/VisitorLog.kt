@@ -3,7 +3,7 @@ package com.example.estatepass.database
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
-
+// implementing a table that records the visitors' entries
 @Entity(tableName = "visitor_logs",
         foreignKeys = [
             ForeignKey(

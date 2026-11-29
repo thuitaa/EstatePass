@@ -6,7 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.estatepass.database.VisitorLog
 import com.example.estatepass.databinding.ItemVisitorBinding
 
-// Lecture 2 (Higher-order lambda parameter) + Lecture 5 (RecyclerView.Adapter & ViewHolder)
+// What we learnt from lecture 2 (Higher-order lambda parameter) + Lecture 5 (RecyclerView.Adapter & ViewHolder)
 class VisitorAdapter(
     private var visitorList: List<VisitorLog>,
     private val onItemClicked: (VisitorLog) -> Unit
